@@ -1,0 +1,5 @@
+cassandra-driver>=3.29,<4
+pyspark==4.2.1
+streamlit>=1.40,<2
+pandas>=2.2,<3
+pytest>=8,<9

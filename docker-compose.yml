@@ -1,0 +1,77 @@
+services:
+  cassandra1:
+    image: cassandra:5.0
+    environment:
+      CASSANDRA_CLUSTER_NAME: citysense-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_RACK: rack1
+      CASSANDRA_SEEDS: cassandra1
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra1-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE CLUSTER' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  cassandra2:
+    image: cassandra:5.0
+    environment:
+      CASSANDRA_CLUSTER_NAME: citysense-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_RACK: rack1
+      CASSANDRA_SEEDS: cassandra1
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    depends_on:
+      cassandra1:
+        condition: service_healthy
+    volumes:
+      - cassandra2-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE CLUSTER' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  cassandra3:
+    image: cassandra:5.0
+    environment:
+      CASSANDRA_CLUSTER_NAME: citysense-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_RACK: rack1
+      CASSANDRA_SEEDS: cassandra1
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    depends_on:
+      cassandra2:
+        condition: service_healthy
+    volumes:
+      - cassandra3-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE CLUSTER' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  cassandra-init:
+    image: cassandra:5.0
+    depends_on:
+      cassandra3:
+        condition: service_healthy
+    entrypoint: ["bash", "/scripts/init-schema.sh"]
+    volumes:
+      - ./docker:/scripts:ro
+    restart: "no"
+
+volumes:
+  cassandra1-data:
+  cassandra2-data:
+  cassandra3-data:
