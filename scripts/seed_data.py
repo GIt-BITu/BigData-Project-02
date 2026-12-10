@@ -79,9 +79,6 @@ def main() -> None:
     cluster, session = create_session(settings)
     try:
         metadata = SensorMetadataRepository(session)
-        if metadata.list_sensor_ids():
-            print("Seed data already exists; no readings were inserted.")
-            return
         now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
         for sensor in sample_metadata(now):
             metadata.upsert(sensor)
